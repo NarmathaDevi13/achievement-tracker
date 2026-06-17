@@ -17,6 +17,9 @@ export default function PortfolioPage() {
   const [narration, setNarration] = useState<AiPortfolioNarratorOutput | null>(null);
 
   useEffect(() => {
+    // Refresh profile in case it was updated in storage (e.g. via onboarding)
+    setProfile(storage.getProfile());
+
     if (typeof window !== "undefined") {
       const savedNarration = localStorage.getItem("credentialflow_narration");
       if (savedNarration) setNarration(JSON.parse(savedNarration));
@@ -86,9 +89,10 @@ export default function PortfolioPage() {
               <div className="flex-1 pb-2">
                 <h2 className="text-4xl font-headline font-bold text-foreground">{profile.name}</h2>
                 <div className="flex flex-wrap gap-4 mt-2 text-muted-foreground text-sm font-medium">
-                  <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Available for Hire</span>
-                  <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {profile.email || "hello@example.com"}</span>
-                  <span className="flex items-center gap-1"><Globe className="w-4 h-4" /> Portfolio Site</span>
+                  <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Professional Profile</span>
+                  {profile.email && (
+                    <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {profile.email}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -97,45 +101,49 @@ export default function PortfolioPage() {
               {/* Left Column: Bio & Skills */}
               <div className="lg:col-span-1 space-y-10">
                 <section>
-                  <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">About Me</h3>
+                  <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Professional Summary</h3>
                   <p className="text-muted-foreground leading-relaxed italic">
-                    {narration?.personalStatement || profile.bio}
+                    {narration?.personalStatement || profile.bio || "Adding achievements will help AI generate your professional summary here."}
                   </p>
                 </section>
 
-                <section>
-                  <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Coding Proficiency</h3>
-                  <div className="space-y-4">
-                    {getAchievementsByType("coding").map(a => (
-                      <div key={a.id} className="flex items-center justify-between group">
-                        <span className="font-semibold text-sm">{a.data.platformName}</span>
-                        <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                          {a.data.problemsSolvedRating}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  {narration && (
-                    <p className="text-xs text-muted-foreground mt-4 leading-relaxed p-3 bg-primary/5 rounded-lg border border-primary/10">
-                      {narration.codingAchievementsSummary}
-                    </p>
-                  )}
-                </section>
-
-                <section>
-                  <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Certifications</h3>
-                  <div className="space-y-4">
-                    {getAchievementsByType("certificate").map(a => (
-                      <div key={a.id} className="flex gap-3">
-                        <Award className="w-5 h-5 text-accent shrink-0" />
-                        <div>
-                          <p className="text-sm font-bold">{a.data.certificateName}</p>
-                          <p className="text-xs text-muted-foreground">{a.data.issuingOrganization} • {a.data.date}</p>
+                {getAchievementsByType("coding").length > 0 && (
+                  <section>
+                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Coding Proficiency</h3>
+                    <div className="space-y-4">
+                      {getAchievementsByType("coding").map(a => (
+                        <div key={a.id} className="flex items-center justify-between group">
+                          <span className="font-semibold text-sm">{a.data.platformName}</span>
+                          <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                            {a.data.problemsSolvedRating}
+                          </span>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                      ))}
+                    </div>
+                    {narration?.codingAchievementsSummary && (
+                      <p className="text-xs text-muted-foreground mt-4 leading-relaxed p-3 bg-primary/5 rounded-lg border border-primary/10">
+                        {narration.codingAchievementsSummary}
+                      </p>
+                    )}
+                  </section>
+                )}
+
+                {getAchievementsByType("certificate").length > 0 && (
+                  <section>
+                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Certifications</h3>
+                    <div className="space-y-4">
+                      {getAchievementsByType("certificate").map(a => (
+                        <div key={a.id} className="flex gap-3">
+                          <Award className="w-5 h-5 text-accent shrink-0" />
+                          <div>
+                            <p className="text-sm font-bold">{a.data.certificateName}</p>
+                            <p className="text-xs text-muted-foreground">{a.data.issuingOrganization} • {a.data.date}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
 
               {/* Right Column: Experience & Events */}
@@ -143,11 +151,11 @@ export default function PortfolioPage() {
                 <section>
                   <div className="flex items-center gap-2 mb-6 border-b pb-2">
                     <Briefcase className="w-6 h-6 text-primary" />
-                    <h3 className="text-2xl font-headline font-bold">Professional Experience</h3>
+                    <h3 className="text-2xl font-headline font-bold">Experience</h3>
                   </div>
                   <div className="space-y-8">
                     {getAchievementsByType("internship").length === 0 ? (
-                      <p className="text-muted-foreground text-sm">Experience data pending...</p>
+                      <p className="text-muted-foreground text-sm italic">Add your internships to showcase your experience here.</p>
                     ) : (
                       getAchievementsByType("internship").map(a => (
                         <div key={a.id} className="relative pl-6 border-l-2 border-primary/20">
@@ -164,46 +172,50 @@ export default function PortfolioPage() {
                   </div>
                 </section>
 
-                <section>
-                  <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                    <Code className="w-6 h-6 text-primary" />
-                    <h3 className="text-2xl font-headline font-bold">Academic Projects & Courses</h3>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {getAchievementsByType("course").map(a => (
-                      <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
-                        <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
-                        <p className="text-xs text-muted-foreground">{a.data.platformName} • {a.data.completionDate}</p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                {getAchievementsByType("course").length > 0 && (
+                  <section>
+                    <div className="flex items-center gap-2 mb-6 border-b pb-2">
+                      <Code className="w-6 h-6 text-primary" />
+                      <h3 className="text-2xl font-headline font-bold">Projects & Courses</h3>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {getAchievementsByType("course").map(a => (
+                        <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
+                          <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
+                          <p className="text-xs text-muted-foreground">{a.data.platformName} • {a.data.completionDate}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
-                <section>
-                  <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                    <GraduationCap className="w-6 h-6 text-primary" />
-                    <h3 className="text-2xl font-headline font-bold">Extracurricular & Events</h3>
-                  </div>
-                  <div className="space-y-4">
-                    {[...getAchievementsByType("internal_event"), ...getAchievementsByType("external_event")].map(a => (
-                      <div key={a.id} className="flex gap-4 p-4 border rounded-xl hover:bg-muted/20 transition-all">
-                        <div className={`p-2 rounded-lg shrink-0 ${a.type === 'external_event' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {a.type === 'external_event' ? <Globe className="w-5 h-5" /> : <MapPin className="w-5 h-5" />}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-bold text-lg">{a.data.eventName}</h4>
-                            <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-muted">
-                              {a.type === 'external_event' ? 'External' : 'Internal'}
-                            </span>
+                {(getAchievementsByType("internal_event").length > 0 || getAchievementsByType("external_event").length > 0) && (
+                  <section>
+                    <div className="flex items-center gap-2 mb-6 border-b pb-2">
+                      <GraduationCap className="w-6 h-6 text-primary" />
+                      <h3 className="text-2xl font-headline font-bold">Extracurriculars</h3>
+                    </div>
+                    <div className="space-y-4">
+                      {[...getAchievementsByType("internal_event"), ...getAchievementsByType("external_event")].map(a => (
+                        <div key={a.id} className="flex gap-4 p-4 border rounded-xl hover:bg-muted/20 transition-all">
+                          <div className={`p-2 rounded-lg shrink-0 ${a.type === 'external_event' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+                            {a.type === 'external_event' ? <Globe className="w-5 h-5" /> : <MapPin className="w-5 h-5" />}
                           </div>
-                          <p className="text-sm text-primary font-medium mb-1">{a.type === 'external_event' ? a.data.organizationName : a.data.department}</p>
-                          <p className="text-sm text-muted-foreground">{a.data.achievement}</p>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-bold text-lg">{a.data.eventName}</h4>
+                              <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-muted">
+                                {a.type === 'external_event' ? 'External' : 'Internal'}
+                              </span>
+                            </div>
+                            <p className="text-sm text-primary font-medium mb-1">{a.type === 'external_event' ? a.data.organizationName : a.data.department}</p>
+                            <p className="text-sm text-muted-foreground">{a.data.achievement}</p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             </div>
           </div>
