@@ -25,8 +25,10 @@ export default function RootLayout({
         <SidebarProvider>
           <div className="flex min-h-screen w-full">
             <AppSidebar />
-            <main className="flex-1 overflow-auto bg-background/50">
-              {children}
+            <main className="flex-1 overflow-auto shimmer-bg">
+              <div className="relative z-10">
+                {children}
+              </div>
             </main>
           </div>
           <Toaster />

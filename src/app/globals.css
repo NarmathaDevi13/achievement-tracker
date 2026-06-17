@@ -78,6 +78,17 @@
   @apply bg-white/70 dark:bg-black/40 backdrop-blur-md border border-white/20 dark:border-white/10;
 }
 
+.shimmer-bg {
+  background: linear-gradient(-45deg, 
+    hsl(var(--background)), 
+    hsl(var(--accent) / 0.15), 
+    hsl(var(--background)), 
+    hsl(var(--primary) / 0.08)
+  );
+  background-size: 400% 400%;
+  @apply animate-shimmer;
+}
+
 @media print {
   .no-print {
     display: none !important;
