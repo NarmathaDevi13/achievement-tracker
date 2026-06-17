@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "student-hero",
+      "description": "Professional student workspace with laptop and notebook",
+      "imageUrl": "https://picsum.photos/seed/student-1/1200/400",
+      "imageHint": "professional workspace"
+    },
+    {
+      "id": "avatar-placeholder",
+      "description": "Generic professional profile avatar",
+      "imageUrl": "https://picsum.photos/seed/avatar-1/200/200",
+      "imageHint": "person portrait"
+    }
+  ]
 }

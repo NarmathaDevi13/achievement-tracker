@@ -1,0 +1,101 @@
+"use client";
+
+import { 
+  LayoutDashboard, 
+  Code, 
+  BookOpen, 
+  Briefcase, 
+  Calendar, 
+  ExternalLink, 
+  Award, 
+  UserCircle, 
+  Moon, 
+  Sun,
+  Menu
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
+
+const menuItems = [
+  { title: "Dashboard", icon: LayoutDashboard, url: "/" },
+  { title: "Coding Platforms", icon: Code, url: "/achievements/coding" },
+  { title: "Online Courses", icon: BookOpen, url: "/achievements/course" },
+  { title: "Internships", icon: Briefcase, url: "/achievements/internship" },
+  { title: "Internal Events", icon: Calendar, url: "/achievements/internal_event" },
+  { title: "External Events", icon: ExternalLink, url: "/achievements/external_event" },
+  { title: "Certificates", icon: Award, url: "/achievements/certificate" },
+  { title: "View Portfolio", icon: UserCircle, url: "/portfolio" },
+];
+
+export function AppSidebar() {
+  const pathname = usePathname();
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains("dark");
+    setIsDarkMode(isDark);
+  }, []);
+
+  const toggleDarkMode = () => {
+    document.documentElement.classList.toggle("dark");
+    setIsDarkMode(!isDarkMode);
+  };
+
+  return (
+    <Sidebar className="no-print">
+      <SidebarHeader className="p-4 border-b border-sidebar-border/50">
+        <div className="flex items-center gap-2">
+          <div className="bg-white/20 p-2 rounded-lg">
+            <Award className="text-white w-6 h-6" />
+          </div>
+          <span className="font-headline font-bold text-xl tracking-tight text-white">CredentialFlow</span>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-sidebar-foreground/60 font-medium">Main Navigation</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton 
+                    asChild 
+                    isActive={pathname === item.url}
+                    tooltip={item.title}
+                  >
+                    <Link href={item.url} className="flex items-center gap-3">
+                      <item.icon className="w-5 h-5" />
+                      <span className="font-medium">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-4 border-t border-sidebar-border/50">
+        <button 
+          onClick={toggleDarkMode}
+          className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-sidebar-accent transition-colors text-sidebar-foreground"
+        >
+          {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          <span className="text-sm font-medium">{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
+        </button>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
