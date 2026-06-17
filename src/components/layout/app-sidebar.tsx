@@ -12,7 +12,8 @@ import {
   Moon, 
   Sun,
   Layers,
-  LogOut
+  LogOut,
+  User
 } from "lucide-react";
 import {
   Sidebar,
@@ -67,7 +68,9 @@ export function AppSidebar() {
     }
   };
 
-  if (!user && pathname !== "/login") return null;
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  if (!user && !isAuthPage) return null;
+  if (isAuthPage) return null;
 
   return (
     <Sidebar className="no-print">
@@ -103,6 +106,19 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-4 border-t border-sidebar-border/50 space-y-3 bg-sidebar/50">
+        {user && (
+          <div className="px-2 py-3 mb-2 rounded-lg bg-sidebar-accent/30 border border-sidebar-border/30">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/20 p-1.5 rounded-full">
+                <User className="w-4 h-4 text-primary" />
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <p className="text-sm font-bold truncate text-sidebar-foreground">{user.displayName || "Student"}</p>
+                <p className="text-[10px] truncate text-sidebar-foreground/60">{user.email}</p>
+              </div>
+            </div>
+          </div>
+        )}
         <button 
           onClick={toggleDarkMode}
           className="flex items-center gap-3 w-full p-2.5 rounded-lg hover:bg-sidebar-accent transition-colors text-sidebar-foreground"

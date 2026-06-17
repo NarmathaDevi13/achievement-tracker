@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useUser, useFirestore, useCollection } from "@/firebase";
@@ -12,7 +11,8 @@ import {
   Plus,
   ArrowRight,
   Layers,
-  LogOut
+  LogOut,
+  Mail
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,7 +78,10 @@ export default function Dashboard() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {user.displayName || "Student"}!</h1>
-          <p className="text-muted-foreground mt-1">Track your progress and build your professional portfolio.</p>
+          <div className="flex items-center gap-2 text-muted-foreground mt-1">
+            <Mail className="w-4 h-4" />
+            <span>{user.email}</span>
+          </div>
         </div>
         <div className="flex gap-3">
           <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-muted-foreground">
