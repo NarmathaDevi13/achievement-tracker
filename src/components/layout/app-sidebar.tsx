@@ -1,4 +1,3 @@
-
 "use client";
 
 import { 
@@ -72,10 +71,10 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="no-print">
-      <SidebarHeader className="p-4 border-b border-sidebar-border/50">
+      <SidebarHeader className="p-4 border-b border-sidebar-border/50 bg-sidebar">
         <div className="flex items-center gap-2">
-          <div className="bg-white/20 p-2 rounded-lg">
-            <Award className="text-white w-6 h-6" />
+          <div className="bg-primary p-2 rounded-lg">
+            <Award className="text-primary-foreground w-6 h-6" />
           </div>
           <span className="font-headline font-bold text-xl tracking-tight text-white">CredentialFlow</span>
         </div>
@@ -103,10 +102,10 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-sidebar-border/50 space-y-2">
+      <SidebarFooter className="p-4 border-t border-sidebar-border/50 space-y-3 bg-sidebar/50">
         <button 
           onClick={toggleDarkMode}
-          className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-sidebar-accent transition-colors text-sidebar-foreground"
+          className="flex items-center gap-3 w-full p-2.5 rounded-lg hover:bg-sidebar-accent transition-colors text-sidebar-foreground"
         >
           {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           <span className="text-sm font-medium">{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
@@ -114,7 +113,7 @@ export function AppSidebar() {
         {user && (
           <button 
             onClick={handleSignOut}
-            className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-destructive/10 transition-colors text-destructive"
+            className="flex items-center gap-3 w-full p-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors text-destructive border border-destructive/20"
           >
             <LogOut className="w-5 h-5" />
             <span className="text-sm font-medium">Sign Out</span>

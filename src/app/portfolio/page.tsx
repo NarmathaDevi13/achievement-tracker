@@ -1,16 +1,39 @@
 "use client";
 
 import { useAchievements } from "@/hooks/use-achievements";
-import { useUser, useFirestore, useDoc } from "@/firebase";
-import { useMemo } from "react";
+import { useUser, useFirestore, useDoc, useAuth } from "@/firebase";
+import { useMemo, useEffect } from "react";
 import { doc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Printer, Share2, Award, Briefcase, Code, MapPin, FileText, Github, Building } from "lucide-react";
+import { 
+  Printer, 
+  Share2, 
+  Award, 
+  Briefcase, 
+  Code, 
+  MapPin, 
+  FileText, 
+  Github, 
+  Building,
+  LogOut 
+} from "lucide-react";
 
 export default function PortfolioPage() {
-  const { achievements, isLoaded } = useAchievements();
-  const { user } = useUser();
+  const { achievements, isLoaded: achievementsLoaded } = useAchievements();
+  const { user, loading: authLoading } = useUser();
   const db = useFirestore();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const isLoaded = achievementsLoaded && !authLoading;
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, authLoading, router]);
 
   const studentRef = useMemo(() => {
     if (!db || !user) return null;
@@ -20,6 +43,12 @@ export default function PortfolioPage() {
   const { data: profileDoc } = useDoc(studentRef);
 
   const handlePrint = () => window.print();
+
+  const handleSignOut = () => {
+    if (auth) {
+      signOut(auth).then(() => router.push("/login"));
+    }
+  };
 
   const openFile = (fileData: any) => {
     if (!fileData || !fileData.data) return;
@@ -33,7 +62,7 @@ export default function PortfolioPage() {
 
   const studentName = profileDoc?.name || user?.displayName || "Student";
 
-  if (!isLoaded) return (
+  if (!isLoaded || !user) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
     </div>
@@ -46,6 +75,10 @@ export default function PortfolioPage() {
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 no-print mb-6">
           <h1 className="text-3xl font-headline font-bold">Your Professional Portfolio</h1>
           <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-muted-foreground mr-2">
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign Out
+            </Button>
             <Button variant="outline" className="glass" onClick={handlePrint}>
               <Printer className="w-4 h-4 mr-2" /> Export PDF
             </Button>
