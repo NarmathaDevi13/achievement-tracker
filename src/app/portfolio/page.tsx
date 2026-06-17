@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, FileText, Github, Building } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AIPortfolioNarratorWidget } from "@/components/ai/narrator-widget";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function PortfolioPage() {
   const { achievements, isLoaded } = useAchievements();
@@ -42,9 +40,6 @@ export default function PortfolioPage() {
 
   const getAchievementsByType = (type: string) => achievements.filter(a => a.type === type);
 
-  const heroImg = PlaceHolderImages.find(i => i.id === "student-hero");
-  const avatarImg = PlaceHolderImages.find(i => i.id === "avatar-placeholder");
-
   if (!isLoaded) return null;
 
   return (
@@ -69,46 +64,20 @@ export default function PortfolioPage() {
           onNarrationSaved={handleSaveNarration}
         />
 
-        <div className="relative bg-white dark:bg-card border shadow-xl rounded-2xl overflow-hidden">
-          <div className="h-48 relative">
-            <Image 
-              src={heroImg?.imageUrl || ""} 
-              alt="Hero" 
-              fill 
-              className="object-cover opacity-80"
-              data-ai-hint={heroImg?.imageHint}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-card via-transparent" />
-          </div>
-
-          <div className="px-8 pb-12 -mt-16 relative">
-            <div className="flex flex-col md:flex-row gap-8 items-start md:items-end mb-12">
-              <div className="w-32 h-32 rounded-2xl border-4 border-white dark:border-card overflow-hidden shadow-lg bg-muted relative">
-                <Image 
-                  src={avatarImg?.imageUrl || ""} 
-                  alt={profile.name} 
-                  fill 
-                  className="object-cover"
-                  data-ai-hint={avatarImg?.imageHint}
-                />
-              </div>
-              <div className="flex-1 pb-2">
-                <h2 className="text-4xl font-headline font-bold text-foreground">{profile.name}</h2>
-                <div className="flex flex-wrap gap-4 mt-2 text-muted-foreground text-sm font-medium">
+        <div className="relative bg-white dark:bg-card border shadow-xl rounded-2xl overflow-hidden pt-12">
+          <div className="px-8 pb-12 relative">
+            <div className="flex flex-col md:flex-row gap-8 items-start md:items-end mb-12 border-b pb-8">
+              <div className="flex-1">
+                <h2 className="text-5xl font-headline font-bold text-foreground">{profile.name}</h2>
+                <div className="flex flex-wrap gap-4 mt-4 text-muted-foreground text-sm font-medium">
                   <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Professional Profile</span>
+                  <span className="flex items-center gap-1"><Award className="w-4 h-4 text-primary" /> Verified Achievement Portfolio</span>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
               <div className="lg:col-span-1 space-y-10">
-                <section>
-                  <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Professional Summary</h3>
-                  <p className="text-muted-foreground leading-relaxed italic">
-                    {narration?.personalStatement || profile.bio || "Generate your AI summary to populate this section."}
-                  </p>
-                </section>
-
                 {getAchievementsByType("project").length > 0 && (
                   <section>
                     <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Top Projects</h3>
@@ -153,7 +122,7 @@ export default function PortfolioPage() {
                   </div>
                   <div className="space-y-8">
                     {getAchievementsByType("internship").length === 0 ? (
-                      <p className="text-muted-foreground text-sm italic">Add your internships to showcase experience.</p>
+                      <p className="text-muted-foreground text-sm italic">No experience records added yet.</p>
                     ) : (
                       getAchievementsByType("internship").map(a => (
                         <div key={a.id} className="relative pl-6 border-l-2 border-primary/20">
