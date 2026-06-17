@@ -1,0 +1,40 @@
+
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "Student Profile",
+      "description": "Information about the student including their name and date of birth.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "dob": { "type": "string", "format": "date" },
+        "bio": { "type": "string" }
+      },
+      "required": ["name", "dob"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "A recorded achievement like a project, course, or internship.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["coding", "course", "internship", "internal_event", "external_event", "certificate", "project"] },
+        "data": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "data", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/students/{uid}": {
+      "schema": "StudentProfile",
+      "description": "The student's personal profile data."
+    },
+    "/students/{uid}/achievements/{achievementId}": {
+      "schema": "Achievement",
+      "description": "A collection of the student's individual achievements."
+    }
+  }
+}

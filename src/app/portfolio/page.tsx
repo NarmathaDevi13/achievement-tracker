@@ -1,19 +1,23 @@
 "use client";
 
 import { useAchievements } from "@/hooks/use-achievements";
-import { storage } from "@/lib/storage";
-import { useState, useEffect } from "react";
-import { UserProfile } from "@/lib/types";
+import { useUser, useFirestore, useDoc } from "@/firebase";
+import { useMemo } from "react";
+import { doc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Printer, Share2, Award, Briefcase, Code, MapPin, FileText, Github, Building } from "lucide-react";
 
 export default function PortfolioPage() {
   const { achievements, isLoaded } = useAchievements();
-  const [profile, setProfile] = useState<UserProfile>(storage.getProfile());
+  const { user } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    setProfile(storage.getProfile());
-  }, []);
+  const studentRef = useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, "students", user.uid);
+  }, [db, user]);
+
+  const { data: profileDoc } = useDoc(studentRef);
 
   const handlePrint = () => window.print();
 
@@ -27,7 +31,13 @@ export default function PortfolioPage() {
 
   const getAchievementsByType = (type: string) => achievements.filter(a => a.type === type);
 
-  if (!isLoaded) return null;
+  const studentName = profileDoc?.name || user?.displayName || "Student";
+
+  if (!isLoaded) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -49,7 +59,7 @@ export default function PortfolioPage() {
           <div className="px-8 pb-12 relative">
             <div className="flex flex-col md:flex-row gap-8 items-start md:items-end mb-12 border-b pb-8">
               <div className="flex-1">
-                <h2 className="text-5xl font-headline font-bold text-foreground">{profile.name}</h2>
+                <h2 className="text-5xl font-headline font-bold text-foreground">{studentName}</h2>
                 <div className="flex flex-wrap gap-4 mt-4 text-muted-foreground text-sm font-medium">
                   <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Professional Profile</span>
                   <span className="flex items-center gap-1"><Award className="w-4 h-4 text-primary" /> Verified Achievement Portfolio</span>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { 
@@ -11,7 +12,8 @@ import {
   UserCircle, 
   Moon, 
   Sun,
-  Layers
+  Layers,
+  LogOut
 } from "lucide-react";
 import {
   Sidebar,
@@ -26,8 +28,10 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
@@ -43,6 +47,9 @@ const menuItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user } = useUser();
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
@@ -54,6 +61,14 @@ export function AppSidebar() {
     document.documentElement.classList.toggle("dark");
     setIsDarkMode(!isDarkMode);
   };
+
+  const handleSignOut = () => {
+    if (auth) {
+      signOut(auth).then(() => router.push("/login"));
+    }
+  };
+
+  if (!user && pathname !== "/login") return null;
 
   return (
     <Sidebar className="no-print">
@@ -88,7 +103,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 border-t border-sidebar-border/50">
+      <SidebarFooter className="p-4 border-t border-sidebar-border/50 space-y-2">
         <button 
           onClick={toggleDarkMode}
           className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-sidebar-accent transition-colors text-sidebar-foreground"
@@ -96,6 +111,15 @@ export function AppSidebar() {
           {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           <span className="text-sm font-medium">{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
         </button>
+        {user && (
+          <button 
+            onClick={handleSignOut}
+            className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-destructive/10 transition-colors text-destructive"
+          >
+            <LogOut className="w-5 h-5" />
+            <span className="text-sm font-medium">Sign Out</span>
+          </button>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

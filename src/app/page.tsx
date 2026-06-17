@@ -1,60 +1,64 @@
+
 "use client";
 
-import { useAchievements } from "@/hooks/use-achievements";
-import { storage } from "@/lib/storage";
-import { useState, useEffect } from "react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
 import { 
   Code, 
   BookOpen, 
   Briefcase, 
-  Calendar, 
-  ExternalLink, 
   Award,
   Plus,
   ArrowRight,
-  Sparkles,
-  ChevronRight,
-  Layers
+  Layers,
+  LogOut
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { 
-  ChartContainer, 
-} from "@/components/ui/chart";
-import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
+import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, Cell } from "recharts";
+import { collection, query } from "firebase/firestore";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 export default function Dashboard() {
-  const { achievements, isLoaded } = useAchievements();
-  const [profile, setProfile] = useState(storage.getProfile());
-  const [isOnboarding, setIsOnboarding] = useState(false);
-  const [tempName, setTempName] = useState("");
+  const { user, loading: authLoading } = useUser();
+  const db = useFirestore();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const achievementsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "students", user.uid, "achievements"));
+  }, [db, user]);
+
+  const { data: achievements, loading: dataLoading } = useCollection(achievementsQuery);
 
   useEffect(() => {
-    if (profile.name === "Guest Student") {
-      setIsOnboarding(true);
+    if (!authLoading && !user) {
+      router.push("/login");
     }
-  }, [profile.name]);
+  }, [user, authLoading, router]);
 
-  const handleOnboardingSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!tempName.trim()) return;
-    const newProfile = { ...profile, name: tempName.trim() };
-    storage.saveProfile(newProfile);
-    setProfile(newProfile);
-    setIsOnboarding(false);
-  };
+  if (authLoading || dataLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
-  const getCount = (type: string) => achievements.filter(a => a.type === type).length;
+  if (!user) return null;
+
+  const getCount = (type: string) => achievements?.filter(a => a.type === type).length || 0;
 
   const stats = [
-    { title: "Projects", count: getCount("project"), icon: Layers, color: "bg-cyan-500", url: "/achievements/project" },
-    { title: "Coding", count: getCount("coding"), icon: Code, color: "bg-blue-500", url: "/achievements/coding" },
-    { title: "Courses", count: getCount("course"), icon: BookOpen, color: "bg-green-500", url: "/achievements/course" },
-    { title: "Internships", count: getCount("internship"), icon: Briefcase, color: "bg-purple-500", url: "/achievements/internship" },
-    { title: "Certificates", count: getCount("certificate"), icon: Award, color: "bg-indigo-500", url: "/achievements/certificate" },
+    { title: "Projects", count: getCount("project"), icon: Layers, url: "/achievements/project" },
+    { title: "Coding", count: getCount("coding"), icon: Code, url: "/achievements/coding" },
+    { title: "Courses", count: getCount("course"), icon: BookOpen, url: "/achievements/course" },
+    { title: "Internships", count: getCount("internship"), icon: Briefcase, url: "/achievements/internship" },
+    { title: "Certificates", count: getCount("certificate"), icon: Award, url: "/achievements/certificate" },
   ];
 
   const chartData = stats.map(s => ({
@@ -63,54 +67,24 @@ export default function Dashboard() {
     fill: `hsl(var(--primary))`
   }));
 
-  if (!isLoaded) return null;
-
-  if (isOnboarding) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center p-6">
-        <Card className="max-w-md w-full border-none shadow-2xl glass animate-in fade-in zoom-in duration-500">
-          <CardHeader className="text-center space-y-4">
-            <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
-              <Sparkles className="w-10 h-10 text-primary" />
-            </div>
-            <div className="space-y-2">
-              <CardTitle className="text-3xl font-headline font-bold">Welcome!</CardTitle>
-              <p className="text-muted-foreground">Let's build your professional story. What's your name?</p>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleOnboardingSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-xs uppercase tracking-widest font-bold">Your Full Name</Label>
-                <Input 
-                  id="name" 
-                  placeholder="e.g. Alex Johnson" 
-                  className="text-lg h-12"
-                  value={tempName}
-                  onChange={(e) => setTempName(e.target.value)}
-                  autoFocus
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full h-12 text-lg font-headline group">
-                Enter Dashboard
-                <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const handleSignOut = () => {
+    if (auth) {
+      signOut(auth).then(() => router.push("/login"));
+    }
+  };
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {profile.name}!</h1>
+          <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {user.displayName || "Student"}!</h1>
           <p className="text-muted-foreground mt-1">Track your progress and build your professional portfolio.</p>
         </div>
         <div className="flex gap-3">
+          <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-muted-foreground">
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
           <Button asChild variant="outline" className="glass">
             <Link href="/portfolio">View Portfolio</Link>
           </Button>
@@ -170,7 +144,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {achievements.length === 0 ? (
+              {!achievements || achievements.length === 0 ? (
                 <p className="text-sm text-muted-foreground italic text-center py-8">No activity yet.</p>
               ) : (
                 achievements.slice(-6).reverse().map((a) => (
@@ -180,7 +154,9 @@ export default function Dashboard() {
                     </div>
                     <div>
                       <p className="text-sm font-medium">Added {a.type.split("_").join(" ")}</p>
-                      <p className="text-[10px] text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {a.createdAt ? new Date(a.createdAt).toLocaleDateString() : 'Just now'}
+                      </p>
                     </div>
                   </div>
                 ))

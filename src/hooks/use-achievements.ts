@@ -1,40 +1,83 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
+import { 
+  collection, 
+  doc, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
+  query, 
+  orderBy,
+  Firestore
+} from "firebase/firestore";
+import { useUser, useFirestore, useCollection } from "@/firebase";
 import { Achievement, AchievementType } from "@/lib/types";
-import { storage } from "@/lib/storage";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError, type SecurityRuleContext } from "@/firebase/errors";
 
 export function useAchievements() {
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const { user } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    setAchievements(storage.getAchievements());
-    setIsLoaded(true);
-  }, []);
+  const achievementsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "students", user.uid, "achievements"),
+      orderBy("createdAt", "desc")
+    );
+  }, [db, user]);
+
+  const { data: achievements, loading, error } = useCollection<Achievement>(achievementsQuery);
 
   const addAchievement = (type: AchievementType, data: any) => {
-    const newAchievement: Achievement = {
-      id: crypto.randomUUID(),
+    if (!db || !user) return;
+
+    const colRef = collection(db, "students", user.uid, "achievements");
+    const payload = {
       type,
       data,
       createdAt: new Date().toISOString(),
     };
-    const updated = [...achievements, newAchievement];
-    setAchievements(updated);
-    storage.saveAchievements(updated);
+
+    addDoc(colRef, payload)
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: colRef.path,
+          operation: 'create',
+          requestResourceData: payload,
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const updateAchievement = (id: string, data: any) => {
-    const updated = achievements.map((a) => (a.id === id ? { ...a, data } : a));
-    setAchievements(updated);
-    storage.saveAchievements(updated);
+    if (!db || !user) return;
+
+    const docRef = doc(db, "students", user.uid, "achievements", id);
+    updateDoc(docRef, { data })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'update',
+          requestResourceData: { data },
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const deleteAchievement = (id: string) => {
-    const updated = achievements.filter((a) => a.id !== id);
-    setAchievements(updated);
-    storage.saveAchievements(updated);
+    if (!db || !user) return;
+
+    const docRef = doc(db, "students", user.uid, "achievements", id);
+    deleteDoc(docRef)
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'delete',
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   return {
@@ -42,6 +85,6 @@ export function useAchievements() {
     addAchievement,
     updateAchievement,
     deleteAchievement,
-    isLoaded,
+    isLoaded: !loading,
   };
 }
