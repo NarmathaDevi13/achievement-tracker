@@ -12,20 +12,17 @@ import {
   ArrowRight,
   Layers,
   LogOut,
-  Mail
+  User as UserIcon
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, Cell } from "recharts";
 import { collection, query } from "firebase/firestore";
-import { useAuth } from "@/firebase";
-import { signOut } from "firebase/auth";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useUser();
   const db = useFirestore();
-  const auth = useAuth();
   const router = useRouter();
 
   const achievementsQuery = useMemo(() => {
@@ -68,19 +65,20 @@ export default function Dashboard() {
   }));
 
   const handleSignOut = () => {
-    if (auth) {
-      signOut(auth).then(() => router.push("/login"));
-    }
+    localStorage.removeItem('student_id');
+    localStorage.removeItem('student_name');
+    router.push("/login");
+    window.dispatchEvent(new Event('storage'));
   };
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {user.displayName || "Student"}!</h1>
+          <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {user.displayName}!</h1>
           <div className="flex items-center gap-2 text-muted-foreground mt-1">
-            <Mail className="w-4 h-4" />
-            <span>{user.email}</span>
+            <UserIcon className="w-4 h-4" />
+            <span>Active Portfolio Session</span>
           </div>
         </div>
         <div className="flex gap-3">

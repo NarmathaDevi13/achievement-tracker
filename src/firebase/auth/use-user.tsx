@@ -1,20 +1,35 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { useAuth } from '../provider';
+
+export interface LocalUser {
+  uid: string;
+  displayName: string;
+}
 
 export function useUser() {
-  const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<LocalUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const checkUser = () => {
+      const id = localStorage.getItem('student_id');
+      const name = localStorage.getItem('student_name');
+      
+      if (id && name) {
+        setUser({ uid: id, displayName: name });
+      } else {
+        setUser(null);
+      }
       setLoading(false);
-    });
-  }, [auth]);
+    };
+
+    checkUser();
+    
+    // Listen for storage changes (for multi-tab support)
+    window.addEventListener('storage', checkUser);
+    return () => window.removeEventListener('storage', checkUser);
+  }, []);
 
   return { user, loading };
 }

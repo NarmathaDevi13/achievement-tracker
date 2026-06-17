@@ -30,8 +30,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { useAuth, useUser } from "@/firebase";
-import { signOut } from "firebase/auth";
+import { useUser } from "@/firebase";
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
@@ -48,7 +47,6 @@ const menuItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const auth = useAuth();
   const { user } = useUser();
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -63,9 +61,10 @@ export function AppSidebar() {
   };
 
   const handleSignOut = () => {
-    if (auth) {
-      signOut(auth).then(() => router.push("/login"));
-    }
+    localStorage.removeItem('student_id');
+    localStorage.removeItem('student_name');
+    router.push("/login");
+    window.dispatchEvent(new Event('storage'));
   };
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
@@ -113,8 +112,8 @@ export function AppSidebar() {
                 <User className="w-4 h-4 text-primary" />
               </div>
               <div className="flex-1 overflow-hidden">
-                <p className="text-sm font-bold truncate text-sidebar-foreground">{user.displayName || "Student"}</p>
-                <p className="text-[10px] truncate text-sidebar-foreground/60">{user.email}</p>
+                <p className="text-sm font-bold truncate text-sidebar-foreground">{user.displayName}</p>
+                <p className="text-[10px] truncate text-sidebar-foreground/60">Active Student</p>
               </div>
             </div>
           </div>
