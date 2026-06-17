@@ -13,7 +13,6 @@ import {
   Award, 
   Briefcase, 
   Code, 
-  MapPin, 
   FileText, 
   Github, 
   Building,
@@ -46,9 +45,10 @@ export default function PortfolioPage() {
   const handlePrint = () => window.print();
 
   const handleSignOut = () => {
-    if (auth) {
-      signOut(auth).then(() => router.push("/login"));
-    }
+    localStorage.removeItem('student_id');
+    localStorage.removeItem('student_name');
+    router.push("/login");
+    window.dispatchEvent(new Event('storage'));
   };
 
   const openFile = (fileData: any) => {
@@ -95,7 +95,7 @@ export default function PortfolioPage() {
               <div className="flex-1">
                 <h2 className="text-5xl font-headline font-bold text-foreground">{studentName}</h2>
                 <div className="flex flex-wrap gap-4 mt-4 text-muted-foreground text-sm font-medium">
-                  <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {user.email}</span>
+                  <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {user.displayName}</span>
                   <span className="flex items-center gap-1"><Award className="w-4 h-4 text-primary" /> Verified Achievement Portfolio</span>
                 </div>
               </div>
@@ -203,7 +203,7 @@ export default function PortfolioPage() {
 
           <div className="bg-primary py-8 px-8 text-primary-foreground flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-center md:text-left">
-              <h4 className="font-headline font-bold text-lg">CredentialFlow</h4>
+              <h4 className="font-headline font-bold text-lg">Achievement Tracker</h4>
               <p className="text-xs opacity-70">Verified Professional Portfolio</p>
             </div>
             <p className="text-xs opacity-50">Generated on {new Date().toLocaleDateString()}</p>

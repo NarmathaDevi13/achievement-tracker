@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Loader2, ChevronRight, User } from "lucide-react";
+import { Loader2, ChevronRight, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
@@ -23,7 +23,6 @@ export default function LoginPage() {
 
     try {
       // Create a persistent ID based on the name (simplified for name-only auth)
-      // In a real app, this might check Firestore first
       const studentId = name.toLowerCase().replace(/\s+/g, '-');
       
       localStorage.setItem('student_id', studentId);
@@ -58,7 +57,7 @@ export default function LoginPage() {
             <User className="w-10 h-10 text-primary" />
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-3xl font-headline font-bold">CredentialFlow</CardTitle>
+            <CardTitle className="text-3xl font-headline font-bold">Achievement Tracker</CardTitle>
             <CardDescription className="text-muted-foreground">
               Enter your name to access your portfolio.
             </CardDescription>

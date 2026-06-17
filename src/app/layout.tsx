@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 
 export const metadata: Metadata = {
-  title: 'CredentialFlow | Student Portfolio',
+  title: 'Achievement Tracker | Student Portfolio',
   description: 'Manage and showcase your professional achievements.',
 };
 

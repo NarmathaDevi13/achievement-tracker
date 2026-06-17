@@ -78,7 +78,7 @@ export function AppSidebar() {
           <div className="bg-primary p-2 rounded-lg">
             <Award className="text-primary-foreground w-6 h-6" />
           </div>
-          <span className="font-headline font-bold text-xl tracking-tight text-white">CredentialFlow</span>
+          <span className="font-headline font-bold text-xl tracking-tight text-white">Achievement Tracker</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
