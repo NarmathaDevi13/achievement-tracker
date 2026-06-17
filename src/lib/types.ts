@@ -6,7 +6,8 @@ export type AchievementType =
   | "internship" 
   | "internal_event" 
   | "external_event" 
-  | "certificate";
+  | "certificate"
+  | "project";
 
 export interface FileData {
   name: string;
@@ -33,6 +34,8 @@ export interface InternshipData {
   startDate: string;
   endDate: string;
   description: string;
+  offerLetter?: FileData;
+  completionCertificate?: FileData;
 }
 
 export interface InternalEventData {
@@ -56,6 +59,12 @@ export interface CertificateData {
   issuingOrganization: string;
   date: string;
   certificateFile?: FileData;
+}
+
+export interface ProjectData {
+  title: string;
+  description: string;
+  githubLink?: string;
 }
 
 export interface Achievement {

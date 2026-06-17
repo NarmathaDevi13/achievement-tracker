@@ -5,7 +5,7 @@ import { storage } from "@/lib/storage";
 import { useState, useEffect } from "react";
 import { UserProfile, AiPortfolioNarratorOutput } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, FileText } from "lucide-react";
+import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, FileText, Github, Building } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AIPortfolioNarratorWidget } from "@/components/ai/narrator-widget";
 import Image from "next/image";
@@ -32,7 +32,7 @@ export default function PortfolioPage() {
     localStorage.setItem("credentialflow_narration", JSON.stringify(data));
   };
 
-  const openCertificate = (fileData: any) => {
+  const openFile = (fileData: any) => {
     if (!fileData || !fileData.data) return;
     const win = window.open();
     if (win) {
@@ -105,13 +105,32 @@ export default function PortfolioPage() {
                 <section>
                   <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Professional Summary</h3>
                   <p className="text-muted-foreground leading-relaxed italic">
-                    {narration?.personalStatement || profile.bio || "Adding achievements will help AI generate your professional summary here."}
+                    {narration?.personalStatement || profile.bio || "Generate your AI summary to populate this section."}
                   </p>
                 </section>
 
+                {getAchievementsByType("project").length > 0 && (
+                  <section>
+                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Top Projects</h3>
+                    <div className="space-y-4">
+                      {getAchievementsByType("project").map(a => (
+                        <div key={a.id} className="p-3 border rounded-lg hover:bg-muted/30 transition-colors">
+                          <p className="text-sm font-bold">{a.data.title}</p>
+                          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{a.data.description}</p>
+                          {a.data.githubLink && (
+                            <a href={a.data.githubLink} target="_blank" className="text-[10px] text-primary flex items-center gap-1 hover:underline">
+                              <Github className="w-2.5 h-2.5" /> Repository
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {getAchievementsByType("coding").length > 0 && (
                   <section>
-                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Coding Proficiency</h3>
+                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Coding Skills</h3>
                     <div className="space-y-4">
                       {getAchievementsByType("coding").map(a => (
                         <div key={a.id} className="flex items-center justify-between group">
@@ -119,35 +138,6 @@ export default function PortfolioPage() {
                           <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                             {a.data.problemsSolvedRating}
                           </span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-                {getAchievementsByType("certificate").length > 0 && (
-                  <section>
-                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Certifications</h3>
-                    <div className="space-y-4">
-                      {getAchievementsByType("certificate").map(a => (
-                        <div key={a.id} className="flex flex-col gap-1 p-3 border rounded-lg hover:bg-muted/30 transition-colors">
-                          <div className="flex gap-3">
-                            <Award className="w-5 h-5 text-accent shrink-0" />
-                            <div>
-                              <p className="text-sm font-bold">{a.data.certificateName}</p>
-                              <p className="text-xs text-muted-foreground">{a.data.issuingOrganization} • {a.data.date}</p>
-                            </div>
-                          </div>
-                          {a.data.certificateFile && (
-                            <Button 
-                              variant="link" 
-                              size="sm" 
-                              className="p-0 h-auto text-[10px] justify-start mt-2"
-                              onClick={() => openCertificate(a.data.certificateFile)}
-                            >
-                              <FileText className="w-3 h-3 mr-1" /> View Verification
-                            </Button>
-                          )}
                         </div>
                       ))}
                     </div>
@@ -163,7 +153,7 @@ export default function PortfolioPage() {
                   </div>
                   <div className="space-y-8">
                     {getAchievementsByType("internship").length === 0 ? (
-                      <p className="text-muted-foreground text-sm italic">Add your internships to showcase your experience here.</p>
+                      <p className="text-muted-foreground text-sm italic">Add your internships to showcase experience.</p>
                     ) : (
                       getAchievementsByType("internship").map(a => (
                         <div key={a.id} className="relative pl-6 border-l-2 border-primary/20">
@@ -173,7 +163,19 @@ export default function PortfolioPage() {
                             <span className="text-xs font-bold text-muted-foreground uppercase">{a.data.startDate} - {a.data.endDate}</span>
                           </div>
                           <p className="text-primary font-bold mb-3">{a.data.companyName}</p>
-                          <p className="text-sm text-muted-foreground leading-relaxed">{a.data.description}</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed mb-4">{a.data.description}</p>
+                          <div className="flex gap-4">
+                            {a.data.offerLetter && (
+                              <Button variant="link" size="sm" className="p-0 h-auto text-[10px] no-print" onClick={() => openFile(a.data.offerLetter)}>
+                                <Building className="w-3 h-3 mr-1" /> View Offer Letter
+                              </Button>
+                            )}
+                            {a.data.completionCertificate && (
+                              <Button variant="link" size="sm" className="p-0 h-auto text-[10px] no-print" onClick={() => openFile(a.data.completionCertificate)}>
+                                <FileText className="w-3 h-3 mr-1" /> View Certificate
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       ))
                     )}
@@ -184,53 +186,18 @@ export default function PortfolioPage() {
                   <section>
                     <div className="flex items-center gap-2 mb-6 border-b pb-2">
                       <Code className="w-6 h-6 text-primary" />
-                      <h3 className="text-2xl font-headline font-bold">Projects & Courses</h3>
+                      <h3 className="text-2xl font-headline font-bold">Courses & Certifications</h3>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {getAchievementsByType("course").map(a => (
-                        <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all flex flex-col justify-between">
-                          <div>
-                            <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
-                            <p className="text-xs text-muted-foreground">{a.data.platformName} • {a.data.completionDate}</p>
-                          </div>
+                        <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
+                          <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
+                          <p className="text-xs text-muted-foreground mb-3">{a.data.platformName} • {a.data.completionDate}</p>
                           {a.data.certificateFile && (
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="mt-3 p-0 h-auto text-[10px] self-start"
-                              onClick={() => openCertificate(a.data.certificateFile)}
-                            >
-                              <FileText className="w-3 h-3 mr-1" /> View Certificate
+                            <Button variant="ghost" size="sm" className="p-0 h-auto text-[10px] no-print" onClick={() => openFile(a.data.certificateFile)}>
+                              <FileText className="w-3 h-3 mr-1" /> View Document
                             </Button>
                           )}
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-                {(getAchievementsByType("internal_event").length > 0 || getAchievementsByType("external_event").length > 0) && (
-                  <section>
-                    <div className="flex items-center gap-2 mb-6 border-b pb-2">
-                      <GraduationCap className="w-6 h-6 text-primary" />
-                      <h3 className="text-2xl font-headline font-bold">Extracurriculars</h3>
-                    </div>
-                    <div className="space-y-4">
-                      {[...getAchievementsByType("internal_event"), ...getAchievementsByType("external_event")].map(a => (
-                        <div key={a.id} className="flex gap-4 p-4 border rounded-xl hover:bg-muted/20 transition-all">
-                          <div className={`p-2 rounded-lg shrink-0 ${a.type === 'external_event' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
-                            {a.type === 'external_event' ? <Globe className="w-5 h-5" /> : <MapPin className="w-5 h-5" />}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-lg">{a.data.eventName}</h4>
-                              <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-muted">
-                                {a.type === 'external_event' ? 'External' : 'Internal'}
-                              </span>
-                            </div>
-                            <p className="text-sm text-primary font-medium mb-1">{a.type === 'external_event' ? a.data.organizationName : a.data.department}</p>
-                            <p className="text-sm text-muted-foreground">{a.data.achievement}</p>
-                          </div>
                         </div>
                       ))}
                     </div>
@@ -243,7 +210,7 @@ export default function PortfolioPage() {
           <div className="bg-primary py-8 px-8 text-white flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-center md:text-left">
               <h4 className="font-headline font-bold text-lg">CredentialFlow</h4>
-              <p className="text-xs text-white/70">Verified Achievement Portfolio</p>
+              <p className="text-xs text-white/70">Verified Professional Portfolio</p>
             </div>
             <p className="text-xs text-white/50">Generated on {new Date().toLocaleDateString()}</p>
           </div>

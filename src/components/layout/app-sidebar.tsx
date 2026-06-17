@@ -11,7 +11,7 @@ import {
   UserCircle, 
   Moon, 
   Sun,
-  Menu
+  Layers
 } from "lucide-react";
 import {
   Sidebar,
@@ -31,6 +31,7 @@ import { useState, useEffect } from "react";
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/" },
+  { title: "Projects", icon: Layers, url: "/achievements/project" },
   { title: "Coding Platforms", icon: Code, url: "/achievements/coding" },
   { title: "Online Courses", icon: BookOpen, url: "/achievements/course" },
   { title: "Internships", icon: Briefcase, url: "/achievements/internship" },

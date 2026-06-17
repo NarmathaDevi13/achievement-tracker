@@ -23,7 +23,7 @@ export function AIPortfolioNarratorWidget({ achievements, profile, onNarrationSa
     if (achievements.length === 0) {
       toast({
         title: "Not enough data",
-        description: "Please add some achievements before generating a narration.",
+        description: "Please add some achievements first.",
         variant: "destructive"
       });
       return;
@@ -34,6 +34,7 @@ export function AIPortfolioNarratorWidget({ achievements, profile, onNarrationSa
       const input = {
         studentName: profile.name,
         internships: achievements.filter(a => a.type === "internship").map(a => a.data),
+        projects: achievements.filter(a => a.type === "project").map(a => a.data),
         internalEvents: achievements.filter(a => a.type === "internal_event").map(a => a.data),
         externalEvents: achievements.filter(a => a.type === "external_event").map(a => a.data),
         codingPlatforms: achievements.filter(a => a.type === "coding").map(a => a.data),
@@ -45,12 +46,12 @@ export function AIPortfolioNarratorWidget({ achievements, profile, onNarrationSa
       setResult(narration);
       toast({
         title: "Narration Generated",
-        description: "AI has successfully synthesized your achievements.",
+        description: "AI has synthesized your profile.",
       });
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to generate narration. Please try again.",
+        description: "Failed to generate narration.",
         variant: "destructive"
       });
     } finally {
@@ -64,37 +65,27 @@ export function AIPortfolioNarratorWidget({ achievements, profile, onNarrationSa
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="font-headline text-xl flex items-center">
             <Sparkles className="w-5 h-5 mr-2 text-primary" />
-            AI Portfolio Narrator
+            AI Narrative Engine
           </CardTitle>
           <Button 
             onClick={handleNarrate} 
             disabled={isLoading}
-            className="bg-primary hover:bg-primary/90"
+            className="bg-primary"
           >
             {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-            {isLoading ? "Analyzing..." : "Generate AI Summary"}
+            {isLoading ? "Synthesizing..." : "Update AI Summary"}
           </Button>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Our AI will synthesize your achievements into industry-ready summaries and a professional personal statement.
+            Let AI build your professional story based on your project work and experience.
           </p>
           
           {result && (
             <div className="mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
               <div className="p-4 rounded-lg bg-white/50 dark:bg-black/20 border border-primary/20">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-primary mb-2">AI Personal Statement</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Personal Statement</h4>
                 <p className="text-sm leading-relaxed">{result.personalStatement}</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-3 rounded-lg bg-white/30 dark:bg-black/10 text-xs">
-                  <h5 className="font-bold mb-1">Coding Skills</h5>
-                  <p>{result.codingAchievementsSummary}</p>
-                </div>
-                <div className="p-3 rounded-lg bg-white/30 dark:bg-black/10 text-xs">
-                  <h5 className="font-bold mb-1">Professional Development</h5>
-                  <p>{result.coursesSummary}</p>
-                </div>
               </div>
               <Button 
                 variant="outline" 
@@ -102,7 +93,7 @@ export function AIPortfolioNarratorWidget({ achievements, profile, onNarrationSa
                 className="w-full mt-2" 
                 onClick={() => onNarrationSaved?.(result)}
               >
-                <Save className="w-4 h-4 mr-2" /> Use these summaries in my Portfolio
+                <Save className="w-4 h-4 mr-2" /> Sync to Portfolio
               </Button>
             </div>
           )}

@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useAchievements } from "@/hooks/use-achievements";
 import { AchievementType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Edit3, Search, Filter, FileText, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Edit3, Search, Filter, FileText, ExternalLink, Github, Building } from "lucide-react";
 import { useState, useMemo } from "react";
 import { AchievementFormDialog } from "@/components/achievements/achievement-form-dialog";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,7 +60,7 @@ export default function AchievementModule() {
     setEditingAchievement(null);
   };
 
-  const openCertificate = (fileData: any) => {
+  const openFile = (fileData: any) => {
     if (!fileData || !fileData.data) return;
     const win = window.open();
     if (win) {
@@ -71,6 +71,18 @@ export default function AchievementModule() {
   const renderCardContent = (a: any) => {
     const d = a.data;
     switch (type) {
+      case "project":
+        return (
+          <div className="space-y-2">
+            <h3 className="text-xl font-bold">{d.title}</h3>
+            <p className="text-sm text-muted-foreground line-clamp-3">{d.description}</p>
+            {d.githubLink && (
+              <a href={d.githubLink} target="_blank" className="flex items-center text-xs text-primary hover:underline mt-2">
+                <Github className="w-3 h-3 mr-1" /> View Repository
+              </a>
+            )}
+          </div>
+        );
       case "coding":
         return (
           <div className="space-y-2">
@@ -95,7 +107,7 @@ export default function AchievementModule() {
                 variant="outline" 
                 size="sm" 
                 className="mt-2 w-full h-8 text-xs flex items-center justify-center gap-2"
-                onClick={() => openCertificate(d.certificateFile)}
+                onClick={() => openFile(d.certificateFile)}
               >
                 <FileText className="w-3 h-3" /> View Certificate
               </Button>
@@ -113,6 +125,18 @@ export default function AchievementModule() {
             </div>
             <p className="font-semibold text-primary">{d.companyName}</p>
             <p className="text-sm text-muted-foreground line-clamp-3">{d.description}</p>
+            <div className="flex gap-2 mt-3">
+              {d.offerLetter && (
+                <Button variant="outline" size="sm" className="flex-1 text-[10px]" onClick={() => openFile(d.offerLetter)}>
+                  <Building className="w-3 h-3 mr-1" /> Offer Letter
+                </Button>
+              )}
+              {d.completionCertificate && (
+                <Button variant="outline" size="sm" className="flex-1 text-[10px]" onClick={() => openFile(d.completionCertificate)}>
+                  <FileText className="w-3 h-3 mr-1" /> Certificate
+                </Button>
+              )}
+            </div>
           </div>
         );
       case "internal_event":
@@ -140,7 +164,7 @@ export default function AchievementModule() {
                 variant="outline" 
                 size="sm" 
                 className="mt-4 w-full h-8 text-xs flex items-center justify-center gap-2"
-                onClick={() => openCertificate(d.certificateFile)}
+                onClick={() => openFile(d.certificateFile)}
               >
                 <FileText className="w-3 h-3" /> View Document
               </Button>
@@ -174,17 +198,13 @@ export default function AchievementModule() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <Button variant="outline" className="glass">
-          <Filter className="w-4 h-4 mr-2" />
-          Filter
-        </Button>
       </div>
 
       {filteredAchievements.length === 0 ? (
         <Card className="border-dashed bg-transparent flex flex-col items-center justify-center py-20">
-          <p className="text-muted-foreground mb-4">No records found matching your criteria.</p>
+          <p className="text-muted-foreground mb-4">No records found.</p>
           <Button variant="outline" onClick={() => { setEditingAchievement(null); setIsFormOpen(true); }}>
-            Create your first entry
+            Add something new
           </Button>
         </Card>
       ) : (
@@ -220,7 +240,7 @@ export default function AchievementModule() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your achievement from your local storage.
+              This action cannot be undone. This will permanently delete your entry.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

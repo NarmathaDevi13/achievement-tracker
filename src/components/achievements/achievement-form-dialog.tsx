@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { AchievementType } from "@/lib/types";
-import { FileUp, X } from "lucide-react";
+import { FileUp, X, Github } from "lucide-react";
 
 interface Props {
   type: AchievementType;
@@ -32,14 +32,14 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
     else setFormData({});
   }, [initialData, isOpen]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData({
           ...formData,
-          certificateFile: {
+          [fieldName]: {
             name: file.name,
             type: file.type,
             data: reader.result as string
@@ -50,9 +50,9 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
     }
   };
 
-  const removeFile = () => {
+  const removeFile = (fieldName: string) => {
     const newFormData = { ...formData };
-    delete newFormData.certificateFile;
+    delete newFormData[fieldName];
     setFormData(newFormData);
   };
 
@@ -64,37 +64,56 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
 
   const renderFields = () => {
     switch (type) {
+      case "project":
+        return (
+          <>
+            <div className="grid gap-2">
+              <Label htmlFor="title">Project Title</Label>
+              <Input 
+                id="title" 
+                placeholder="e.g. AI Portfolio Generator" 
+                value={formData.title || ""} 
+                onChange={e => setFormData({...formData, title: e.target.value})}
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea 
+                id="description" 
+                placeholder="Describe your project, tools used, and what you achieved..." 
+                value={formData.description || ""} 
+                onChange={e => setFormData({...formData, description: e.target.value})}
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="githubLink" className="flex items-center gap-2">
+                <Github className="w-4 h-4" /> GitHub Link (Optional)
+              </Label>
+              <Input 
+                id="githubLink" 
+                placeholder="https://github.com/username/repo" 
+                value={formData.githubLink || ""} 
+                onChange={e => setFormData({...formData, githubLink: e.target.value})}
+              />
+            </div>
+          </>
+        );
       case "coding":
         return (
           <>
             <div className="grid gap-2">
               <Label htmlFor="platformName">Platform Name</Label>
-              <Input 
-                id="platformName" 
-                placeholder="e.g. LeetCode" 
-                value={formData.platformName || ""} 
-                onChange={e => setFormData({...formData, platformName: e.target.value})}
-                required
-              />
+              <Input id="platformName" placeholder="e.g. LeetCode" value={formData.platformName || ""} onChange={e => setFormData({...formData, platformName: e.target.value})} required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="problemsSolvedRating">Problems Solved / Rating</Label>
-              <Input 
-                id="problemsSolvedRating" 
-                placeholder="e.g. 200+ Solved" 
-                value={formData.problemsSolvedRating || ""} 
-                onChange={e => setFormData({...formData, problemsSolvedRating: e.target.value})}
-                required
-              />
+              <Input id="problemsSolvedRating" placeholder="e.g. 200+ Solved" value={formData.problemsSolvedRating || ""} onChange={e => setFormData({...formData, problemsSolvedRating: e.target.value})} required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="profileLink">Profile Link (Optional)</Label>
-              <Input 
-                id="profileLink" 
-                placeholder="https://leetcode.com/username" 
-                value={formData.profileLink || ""} 
-                onChange={e => setFormData({...formData, profileLink: e.target.value})}
-              />
+              <Input id="profileLink" placeholder="https://leetcode.com/username" value={formData.profileLink || ""} onChange={e => setFormData({...formData, profileLink: e.target.value})} />
             </div>
           </>
         );
@@ -114,24 +133,16 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Input id="completionDate" type="date" value={formData.completionDate || ""} onChange={e => setFormData({...formData, completionDate: e.target.value})} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="certificateFile">Upload Certificate (Image or PDF)</Label>
+              <Label htmlFor="certificateFile">Upload Certificate</Label>
               {formData.certificateFile ? (
                 <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
                   <span className="text-sm truncate max-w-[200px]">{formData.certificateFile.name}</span>
-                  <Button type="button" variant="ghost" size="icon" onClick={removeFile} className="h-8 w-8 text-destructive">
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removeFile('certificateFile')} className="h-8 w-8 text-destructive">
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ) : (
-                <div className="relative">
-                  <Input 
-                    id="certificateFile" 
-                    type="file" 
-                    accept="image/*,.pdf" 
-                    onChange={handleFileChange}
-                    className="cursor-pointer"
-                  />
-                </div>
+                <Input id="certificateFile" type="file" accept="image/*,.pdf" onChange={e => handleFileChange(e, 'certificateFile')} />
               )}
             </div>
           </>
@@ -161,11 +172,39 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" value={formData.description || ""} onChange={e => setFormData({...formData, description: e.target.value})} required />
             </div>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="offerLetter">Offer Letter (Optional)</Label>
+                {formData.offerLetter ? (
+                  <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
+                    <span className="text-sm truncate">{formData.offerLetter.name}</span>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeFile('offerLetter')} className="h-8 w-8 text-destructive">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <Input id="offerLetter" type="file" accept="image/*,.pdf" onChange={e => handleFileChange(e, 'offerLetter')} />
+                )}
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="completionCertificate">Completion Certificate (Optional)</Label>
+                {formData.completionCertificate ? (
+                  <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
+                    <span className="text-sm truncate">{formData.completionCertificate.name}</span>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeFile('completionCertificate')} className="h-8 w-8 text-destructive">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <Input id="completionCertificate" type="file" accept="image/*,.pdf" onChange={e => handleFileChange(e, 'completionCertificate')} />
+                )}
+              </div>
+            </div>
           </>
         );
       case "internal_event":
       case "external_event":
-        const isExternal = type === "external_event";
+        const isExt = type === "external_event";
         return (
           <>
             <div className="grid gap-2">
@@ -173,8 +212,8 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Input id="eventName" value={formData.eventName || ""} onChange={e => setFormData({...formData, eventName: e.target.value})} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="orgDep">{isExternal ? "Organization/College" : "Department"}</Label>
-              <Input id="orgDep" value={formData[isExternal ? "organizationName" : "department"] || ""} onChange={e => setFormData({...formData, [isExternal ? "organizationName" : "department"]: e.target.value})} required />
+              <Label htmlFor="orgDep">{isExt ? "Organization/College" : "Department"}</Label>
+              <Input id="orgDep" value={formData[isExt ? "organizationName" : "department"] || ""} onChange={e => setFormData({...formData, [isExt ? "organizationName" : "department"]: e.target.value})} required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="date">Date</Label>
@@ -206,30 +245,21 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Input id="date" type="date" value={formData.date || ""} onChange={e => setFormData({...formData, date: e.target.value})} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="certificateFile">Upload Certificate (Image or PDF)</Label>
+              <Label htmlFor="certificateFile">Upload Certificate</Label>
               {formData.certificateFile ? (
                 <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
-                  <span className="text-sm truncate max-w-[200px]">{formData.certificateFile.name}</span>
-                  <Button type="button" variant="ghost" size="icon" onClick={removeFile} className="h-8 w-8 text-destructive">
+                  <span className="text-sm truncate">{formData.certificateFile.name}</span>
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removeFile('certificateFile')} className="h-8 w-8 text-destructive">
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ) : (
-                <div className="relative">
-                  <Input 
-                    id="certificateFile" 
-                    type="file" 
-                    accept="image/*,.pdf" 
-                    onChange={handleFileChange}
-                    className="cursor-pointer"
-                  />
-                </div>
+                <Input id="certificateFile" type="file" accept="image/*,.pdf" onChange={e => handleFileChange(e, 'certificateFile')} />
               )}
             </div>
           </>
         );
-      default:
-        return null;
+      default: return null;
     }
   };
 
@@ -238,17 +268,15 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">
-            {initialData ? "Edit Achievement" : `Add New ${type.split("_").map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ")}`}
+            {initialData ? "Edit Entry" : `Add ${type.split("_").join(" ")}`}
           </DialogTitle>
-          <DialogDescription>
-            Fill in the details below to record your accomplishment.
-          </DialogDescription>
+          <DialogDescription>Record your professional achievement below.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid gap-4 py-4">
           {renderFields()}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit">Save Achievement</Button>
+            <Button type="submit">Save</Button>
           </DialogFooter>
         </form>
       </DialogContent>
