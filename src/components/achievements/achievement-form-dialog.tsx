@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { AchievementType } from "@/lib/types";
+import { FileUp, X } from "lucide-react";
 
 interface Props {
   type: AchievementType;
@@ -30,6 +31,30 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
     if (initialData) setFormData(initialData);
     else setFormData({});
   }, [initialData, isOpen]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({
+          ...formData,
+          certificateFile: {
+            name: file.name,
+            type: file.type,
+            data: reader.result as string
+          }
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeFile = () => {
+    const newFormData = { ...formData };
+    delete newFormData.certificateFile;
+    setFormData(newFormData);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,8 +114,25 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Input id="completionDate" type="date" value={formData.completionDate || ""} onChange={e => setFormData({...formData, completionDate: e.target.value})} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="certificateLink">Certificate Link (Optional)</Label>
-              <Input id="certificateLink" value={formData.certificateLink || ""} onChange={e => setFormData({...formData, certificateLink: e.target.value})} />
+              <Label htmlFor="certificateFile">Upload Certificate (Image or PDF)</Label>
+              {formData.certificateFile ? (
+                <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
+                  <span className="text-sm truncate max-w-[200px]">{formData.certificateFile.name}</span>
+                  <Button type="button" variant="ghost" size="icon" onClick={removeFile} className="h-8 w-8 text-destructive">
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <Input 
+                    id="certificateFile" 
+                    type="file" 
+                    accept="image/*,.pdf" 
+                    onChange={handleFileChange}
+                    className="cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
           </>
         );
@@ -164,8 +206,25 @@ export function AchievementFormDialog({ type, isOpen, onOpenChange, onSubmit, in
               <Input id="date" type="date" value={formData.date || ""} onChange={e => setFormData({...formData, date: e.target.value})} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="certificateUrl">Certificate URL (Optional)</Label>
-              <Input id="certificateUrl" value={formData.certificateUrl || ""} onChange={e => setFormData({...formData, certificateUrl: e.target.value})} />
+              <Label htmlFor="certificateFile">Upload Certificate (Image or PDF)</Label>
+              {formData.certificateFile ? (
+                <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
+                  <span className="text-sm truncate max-w-[200px]">{formData.certificateFile.name}</span>
+                  <Button type="button" variant="ghost" size="icon" onClick={removeFile} className="h-8 w-8 text-destructive">
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <Input 
+                    id="certificateFile" 
+                    type="file" 
+                    accept="image/*,.pdf" 
+                    onChange={handleFileChange}
+                    className="cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
           </>
         );

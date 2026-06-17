@@ -8,6 +8,12 @@ export type AchievementType =
   | "external_event" 
   | "certificate";
 
+export interface FileData {
+  name: string;
+  type: string;
+  data: string; // Base64 data URI
+}
+
 export interface CodingData {
   platformName: string;
   problemsSolvedRating: string;
@@ -18,7 +24,7 @@ export interface CourseData {
   courseName: string;
   platformName: string;
   completionDate: string;
-  certificateLink?: string;
+  certificateFile?: FileData;
 }
 
 export interface InternshipData {
@@ -49,7 +55,7 @@ export interface CertificateData {
   certificateName: string;
   issuingOrganization: string;
   date: string;
-  certificateUrl?: string;
+  certificateFile?: FileData;
 }
 
 export interface Achievement {

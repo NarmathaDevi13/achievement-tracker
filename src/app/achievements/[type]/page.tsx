@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useAchievements } from "@/hooks/use-achievements";
 import { AchievementType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Edit3, Search, Filter, Link as LinkIcon } from "lucide-react";
+import { Plus, Trash2, Edit3, Search, Filter, FileText, ExternalLink } from "lucide-react";
 import { useState, useMemo } from "react";
 import { AchievementFormDialog } from "@/components/achievements/achievement-form-dialog";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,6 +60,14 @@ export default function AchievementModule() {
     setEditingAchievement(null);
   };
 
+  const openCertificate = (fileData: any) => {
+    if (!fileData || !fileData.data) return;
+    const win = window.open();
+    if (win) {
+      win.document.write(`<iframe src="${fileData.data}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
+    }
+  };
+
   const renderCardContent = (a: any) => {
     const d = a.data;
     switch (type) {
@@ -72,7 +80,7 @@ export default function AchievementModule() {
             </div>
             {d.profileLink && (
               <a href={d.profileLink} target="_blank" className="flex items-center text-xs text-primary hover:underline mt-2">
-                <LinkIcon className="w-3 h-3 mr-1" /> View Profile
+                <ExternalLink className="w-3 h-3 mr-1" /> View Profile
               </a>
             )}
           </div>
@@ -82,10 +90,15 @@ export default function AchievementModule() {
           <div className="space-y-2">
             <p className="text-lg font-bold">{d.courseName}</p>
             <p className="text-sm text-muted-foreground">{d.platformName} • {d.completionDate}</p>
-            {d.certificateLink && (
-              <a href={d.certificateLink} target="_blank" className="flex items-center text-xs text-primary hover:underline">
-                <LinkIcon className="w-3 h-3 mr-1" /> View Certificate
-              </a>
+            {d.certificateFile && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="mt-2 w-full h-8 text-xs flex items-center justify-center gap-2"
+                onClick={() => openCertificate(d.certificateFile)}
+              >
+                <FileText className="w-3 h-3" /> View Certificate
+              </Button>
             )}
           </div>
         );
@@ -122,10 +135,15 @@ export default function AchievementModule() {
             <h3 className="text-lg font-bold">{d.certificateName}</h3>
             <p className="text-sm font-medium text-primary">{d.issuingOrganization}</p>
             <p className="text-xs text-muted-foreground">Issued: {d.date}</p>
-            {d.certificateUrl && (
-              <a href={d.certificateUrl} target="_blank" className="flex items-center text-xs text-primary hover:underline mt-4">
-                <LinkIcon className="w-3 h-3 mr-1" /> View Online
-              </a>
+            {d.certificateFile && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="mt-4 w-full h-8 text-xs flex items-center justify-center gap-2"
+                onClick={() => openCertificate(d.certificateFile)}
+              >
+                <FileText className="w-3 h-3" /> View Document
+              </Button>
             )}
           </div>
         );

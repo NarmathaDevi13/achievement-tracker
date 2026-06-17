@@ -5,7 +5,7 @@ import { storage } from "@/lib/storage";
 import { useState, useEffect } from "react";
 import { UserProfile, AiPortfolioNarratorOutput } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, Sparkles } from "lucide-react";
+import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AIPortfolioNarratorWidget } from "@/components/ai/narrator-widget";
 import Image from "next/image";
@@ -17,7 +17,6 @@ export default function PortfolioPage() {
   const [narration, setNarration] = useState<AiPortfolioNarratorOutput | null>(null);
 
   useEffect(() => {
-    // Refresh profile in case it was updated in storage (e.g. via onboarding)
     setProfile(storage.getProfile());
 
     if (typeof window !== "undefined") {
@@ -31,6 +30,14 @@ export default function PortfolioPage() {
   const handleSaveNarration = (data: AiPortfolioNarratorOutput) => {
     setNarration(data);
     localStorage.setItem("credentialflow_narration", JSON.stringify(data));
+  };
+
+  const openCertificate = (fileData: any) => {
+    if (!fileData || !fileData.data) return;
+    const win = window.open();
+    if (win) {
+      win.document.write(`<iframe src="${fileData.data}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
+    }
   };
 
   const getAchievementsByType = (type: string) => achievements.filter(a => a.type === type);
@@ -63,7 +70,6 @@ export default function PortfolioPage() {
         />
 
         <div className="relative bg-white dark:bg-card border shadow-xl rounded-2xl overflow-hidden">
-          {/* Header Banner */}
           <div className="h-48 relative">
             <Image 
               src={heroImg?.imageUrl || ""} 
@@ -90,15 +96,11 @@ export default function PortfolioPage() {
                 <h2 className="text-4xl font-headline font-bold text-foreground">{profile.name}</h2>
                 <div className="flex flex-wrap gap-4 mt-2 text-muted-foreground text-sm font-medium">
                   <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> Professional Profile</span>
-                  {profile.email && (
-                    <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {profile.email}</span>
-                  )}
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-              {/* Left Column: Bio & Skills */}
               <div className="lg:col-span-1 space-y-10">
                 <section>
                   <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Professional Summary</h3>
@@ -120,11 +122,6 @@ export default function PortfolioPage() {
                         </div>
                       ))}
                     </div>
-                    {narration?.codingAchievementsSummary && (
-                      <p className="text-xs text-muted-foreground mt-4 leading-relaxed p-3 bg-primary/5 rounded-lg border border-primary/10">
-                        {narration.codingAchievementsSummary}
-                      </p>
-                    )}
                   </section>
                 )}
 
@@ -133,12 +130,24 @@ export default function PortfolioPage() {
                     <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Certifications</h3>
                     <div className="space-y-4">
                       {getAchievementsByType("certificate").map(a => (
-                        <div key={a.id} className="flex gap-3">
-                          <Award className="w-5 h-5 text-accent shrink-0" />
-                          <div>
-                            <p className="text-sm font-bold">{a.data.certificateName}</p>
-                            <p className="text-xs text-muted-foreground">{a.data.issuingOrganization} • {a.data.date}</p>
+                        <div key={a.id} className="flex flex-col gap-1 p-3 border rounded-lg hover:bg-muted/30 transition-colors">
+                          <div className="flex gap-3">
+                            <Award className="w-5 h-5 text-accent shrink-0" />
+                            <div>
+                              <p className="text-sm font-bold">{a.data.certificateName}</p>
+                              <p className="text-xs text-muted-foreground">{a.data.issuingOrganization} • {a.data.date}</p>
+                            </div>
                           </div>
+                          {a.data.certificateFile && (
+                            <Button 
+                              variant="link" 
+                              size="sm" 
+                              className="p-0 h-auto text-[10px] justify-start mt-2"
+                              onClick={() => openCertificate(a.data.certificateFile)}
+                            >
+                              <FileText className="w-3 h-3 mr-1" /> View Verification
+                            </Button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -146,7 +155,6 @@ export default function PortfolioPage() {
                 )}
               </div>
 
-              {/* Right Column: Experience & Events */}
               <div className="lg:col-span-2 space-y-12">
                 <section>
                   <div className="flex items-center gap-2 mb-6 border-b pb-2">
@@ -180,9 +188,21 @@ export default function PortfolioPage() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {getAchievementsByType("course").map(a => (
-                        <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
-                          <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
-                          <p className="text-xs text-muted-foreground">{a.data.platformName} • {a.data.completionDate}</p>
+                        <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all flex flex-col justify-between">
+                          <div>
+                            <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
+                            <p className="text-xs text-muted-foreground">{a.data.platformName} • {a.data.completionDate}</p>
+                          </div>
+                          {a.data.certificateFile && (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="mt-3 p-0 h-auto text-[10px] self-start"
+                              onClick={() => openCertificate(a.data.certificateFile)}
+                            >
+                              <FileText className="w-3 h-3 mr-1" /> View Certificate
+                            </Button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -220,7 +240,6 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          {/* Footer of the paper */}
           <div className="bg-primary py-8 px-8 text-white flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-center md:text-left">
               <h4 className="font-headline font-bold text-lg">CredentialFlow</h4>
