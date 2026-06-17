@@ -3,32 +3,19 @@
 import { useAchievements } from "@/hooks/use-achievements";
 import { storage } from "@/lib/storage";
 import { useState, useEffect } from "react";
-import { UserProfile, AiPortfolioNarratorOutput } from "@/lib/types";
+import { UserProfile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Printer, Share2, Award, Briefcase, Code, GraduationCap, MapPin, Mail, Globe, FileText, Github, Building } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { AIPortfolioNarratorWidget } from "@/components/ai/narrator-widget";
+import { Printer, Share2, Award, Briefcase, Code, MapPin, FileText, Github, Building } from "lucide-react";
 
 export default function PortfolioPage() {
   const { achievements, isLoaded } = useAchievements();
   const [profile, setProfile] = useState<UserProfile>(storage.getProfile());
-  const [narration, setNarration] = useState<AiPortfolioNarratorOutput | null>(null);
 
   useEffect(() => {
     setProfile(storage.getProfile());
-
-    if (typeof window !== "undefined") {
-      const savedNarration = localStorage.getItem("credentialflow_narration");
-      if (savedNarration) setNarration(JSON.parse(savedNarration));
-    }
   }, []);
 
   const handlePrint = () => window.print();
-
-  const handleSaveNarration = (data: AiPortfolioNarratorOutput) => {
-    setNarration(data);
-    localStorage.setItem("credentialflow_narration", JSON.stringify(data));
-  };
 
   const openFile = (fileData: any) => {
     if (!fileData || !fileData.data) return;
@@ -57,12 +44,6 @@ export default function PortfolioPage() {
             </Button>
           </div>
         </header>
-
-        <AIPortfolioNarratorWidget 
-          achievements={achievements} 
-          profile={profile} 
-          onNarrationSaved={handleSaveNarration}
-        />
 
         <div className="relative bg-white dark:bg-card border shadow-xl rounded-2xl overflow-hidden pt-12">
           <div className="px-8 pb-12 relative">
@@ -176,12 +157,12 @@ export default function PortfolioPage() {
             </div>
           </div>
 
-          <div className="bg-primary py-8 px-8 text-white flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="bg-primary py-8 px-8 text-primary-foreground flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-center md:text-left">
               <h4 className="font-headline font-bold text-lg">CredentialFlow</h4>
-              <p className="text-xs text-white/70">Verified Professional Portfolio</p>
+              <p className="text-xs opacity-70">Verified Professional Portfolio</p>
             </div>
-            <p className="text-xs text-white/50">Generated on {new Date().toLocaleDateString()}</p>
+            <p className="text-xs opacity-50">Generated on {new Date().toLocaleDateString()}</p>
           </div>
         </div>
       </div>
