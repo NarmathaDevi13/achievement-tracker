@@ -1,10 +1,9 @@
 "use client";
 
 import { useAchievements } from "@/hooks/use-achievements";
-import { useUser, useFirestore, useDoc, useAuth } from "@/firebase";
+import { useUser, useFirestore, useDoc } from "@/firebase";
 import { useMemo, useEffect } from "react";
 import { doc } from "firebase/firestore";
-import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { 
@@ -17,14 +16,16 @@ import {
   Github, 
   Building,
   LogOut,
-  Mail
+  Mail,
+  Calendar,
+  ExternalLink,
+  Globe
 } from "lucide-react";
 
 export default function PortfolioPage() {
   const { achievements, isLoaded: achievementsLoaded } = useAchievements();
   const { user, loading: authLoading } = useUser();
   const db = useFirestore();
-  const auth = useAuth();
   const router = useRouter();
 
   const isLoaded = achievementsLoaded && !authLoading;
@@ -137,6 +138,20 @@ export default function PortfolioPage() {
                     </div>
                   </section>
                 )}
+
+                {(getAchievementsByType("internal_event").length > 0 || getAchievementsByType("external_event").length > 0) && (
+                  <section>
+                    <h3 className="text-lg font-headline font-bold uppercase tracking-widest text-primary mb-4 border-b pb-2">Events & Participation</h3>
+                    <div className="space-y-4">
+                      {[...getAchievementsByType("internal_event"), ...getAchievementsByType("external_event")].map(a => (
+                        <div key={a.id} className="p-3 border rounded-lg hover:bg-muted/30 transition-colors">
+                          <p className="text-sm font-bold">{a.data.eventName}</p>
+                          <p className="text-[10px] text-muted-foreground">{a.type === "internal_event" ? "Internal" : "External"} • {a.data.date}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
 
               <div className="lg:col-span-2 space-y-12">
@@ -176,6 +191,31 @@ export default function PortfolioPage() {
                   </div>
                 </section>
 
+                {(getAchievementsByType("internal_event").length > 0 || getAchievementsByType("external_event").length > 0) && (
+                   <section>
+                    <div className="flex items-center gap-2 mb-6 border-b pb-2">
+                      <Globe className="w-6 h-6 text-primary" />
+                      <h3 className="text-2xl font-headline font-bold">Key Achievements</h3>
+                    </div>
+                    <div className="space-y-6">
+                      {[...getAchievementsByType("internal_event"), ...getAchievementsByType("external_event")].map(a => (
+                        <div key={a.id} className="border-l-2 border-primary/20 pl-6 relative">
+                          <div className="absolute w-2 h-2 bg-primary/40 rounded-full -left-[5px] top-2" />
+                          <div className="flex justify-between items-start mb-1">
+                            <h4 className="text-lg font-bold">{a.data.eventName}</h4>
+                            <span className="text-xs font-bold text-muted-foreground uppercase">{a.data.date}</span>
+                          </div>
+                          <p className="text-sm font-semibold text-primary mb-2">
+                            {a.type === "internal_event" ? `Department of ${a.data.department}` : a.data.organizationName}
+                          </p>
+                          <p className="text-sm text-muted-foreground italic mb-2">{a.data.position || "Participant"}</p>
+                          <p className="text-sm text-muted-foreground">{a.data.achievement}</p>
+                        </div>
+                      ))}
+                    </div>
+                   </section>
+                )}
+
                 {getAchievementsByType("course").length > 0 && (
                   <section>
                     <div className="flex items-center gap-2 mb-6 border-b pb-2">
@@ -187,6 +227,17 @@ export default function PortfolioPage() {
                         <div key={a.id} className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
                           <p className="text-sm font-bold mb-1">{a.data.courseName}</p>
                           <p className="text-xs text-muted-foreground mb-3">{a.data.platformName} • {a.data.completionDate}</p>
+                          {a.data.certificateFile && (
+                            <Button variant="ghost" size="sm" className="p-0 h-auto text-[10px] no-print" onClick={() => openFile(a.data.certificateFile)}>
+                              <FileText className="w-3 h-3 mr-1" /> View Document
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                      {getAchievementsByType("certificate").map(a => (
+                        <div key={a.id} className="p-4 rounded-xl bg-primary/5 border border-primary/10 hover:border-primary/20 transition-all">
+                          <p className="text-sm font-bold mb-1">{a.data.certificateName}</p>
+                          <p className="text-xs text-muted-foreground mb-3">{a.data.issuingOrganization} • {a.data.date}</p>
                           {a.data.certificateFile && (
                             <Button variant="ghost" size="sm" className="p-0 h-auto text-[10px] no-print" onClick={() => openFile(a.data.certificateFile)}>
                               <FileText className="w-3 h-3 mr-1" /> View Document

@@ -4,10 +4,10 @@ import { useParams } from "next/navigation";
 import { useAchievements } from "@/hooks/use-achievements";
 import { AchievementType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Edit3, Search, Filter, FileText, ExternalLink, Github, Building } from "lucide-react";
+import { Plus, Trash2, Edit3, Search, FileText, ExternalLink, Github, Building } from "lucide-react";
 import { useState, useMemo } from "react";
 import { AchievementFormDialog } from "@/components/achievements/achievement-form-dialog";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
@@ -36,11 +36,14 @@ export default function AchievementModule() {
       .filter(a => {
         const dataStr = JSON.stringify(a.data).toLowerCase();
         return dataStr.includes(searchQuery.toLowerCase());
-      })
-      .reverse();
+      });
   }, [achievements, type, searchQuery]);
 
-  if (!isLoaded) return null;
+  if (!isLoaded) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+    </div>
+  );
 
   const getTitle = () => {
     return type.split("_").map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ");
@@ -87,7 +90,7 @@ export default function AchievementModule() {
         return (
           <div className="space-y-2">
             <p className="text-2xl font-headline font-bold">{d.platformName}</p>
-            <div className="inline-block px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-sm font-semibold">
+            <div className="inline-block px-2 py-1 bg-primary/10 text-primary-foreground rounded text-sm font-semibold">
               {d.problemsSolvedRating}
             </div>
             {d.profileLink && (
@@ -119,7 +122,7 @@ export default function AchievementModule() {
           <div className="space-y-3">
             <div className="flex justify-between items-start">
               <h3 className="text-xl font-bold">{d.role}</h3>
-              <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded">
+              <span className="text-xs bg-primary/10 text-primary-foreground px-2 py-1 rounded">
                 {d.startDate} - {d.endDate}
               </span>
             </div>

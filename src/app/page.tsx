@@ -12,12 +12,14 @@ import {
   ArrowRight,
   Layers,
   LogOut,
-  User as UserIcon
+  User as UserIcon,
+  Calendar,
+  ExternalLink
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, Cell } from "recharts";
+import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, Cell, Tooltip } from "recharts";
 import { collection, query } from "firebase/firestore";
 
 export default function Dashboard() {
@@ -55,7 +57,9 @@ export default function Dashboard() {
     { title: "Coding", count: getCount("coding"), icon: Code, url: "/achievements/coding" },
     { title: "Courses", count: getCount("course"), icon: BookOpen, url: "/achievements/course" },
     { title: "Internships", count: getCount("internship"), icon: Briefcase, url: "/achievements/internship" },
-    { title: "Certificates", count: getCount("certificate"), icon: Award, url: "/achievements/certificate" },
+    { title: "Internal", count: getCount("internal_event"), icon: Calendar, url: "/achievements/internal_event" },
+    { title: "External", count: getCount("external_event"), icon: ExternalLink, url: "/achievements/external_event" },
+    { title: "Certs", count: getCount("certificate"), icon: Award, url: "/achievements/certificate" },
   ];
 
   const chartData = stats.map(s => ({
@@ -78,7 +82,7 @@ export default function Dashboard() {
           <h1 className="text-4xl font-headline font-bold text-foreground">Welcome, {user.displayName}!</h1>
           <div className="flex items-center gap-2 text-muted-foreground mt-1">
             <UserIcon className="w-4 h-4" />
-            <span>Active Portfolio Session</span>
+            <span>Active Achievement Tracker Session</span>
           </div>
         </div>
         <div className="flex gap-3">
@@ -98,18 +102,18 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
         {stats.map((stat) => (
           <Card key={stat.title} className="group hover:shadow-lg transition-all duration-300 border-none shadow-sm glass relative overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground">{stat.title}</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
+              <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{stat.title}</CardTitle>
               <stat.icon className="h-4 w-4 text-primary" />
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4 pt-0">
               <div className="text-2xl font-headline font-bold">{stat.count}</div>
               <Button asChild variant="link" className="p-0 h-auto text-[10px] mt-2 group-hover:translate-x-1 transition-transform">
                 <Link href={stat.url} className="flex items-center">
-                  View <ArrowRight className="w-3 h-3 ml-1" />
+                  Manage <ArrowRight className="w-3 h-3 ml-1" />
                 </Link>
               </Button>
             </CardContent>
@@ -120,7 +124,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 border-none shadow-sm glass">
           <CardHeader>
-            <CardTitle className="font-headline text-xl">Overview</CardTitle>
+            <CardTitle className="font-headline text-xl">Achievement Distribution</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] w-full">
@@ -128,6 +132,10 @@ export default function Dashboard() {
                 <BarChart data={chartData}>
                   <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} />
                   <YAxis fontSize={10} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    cursor={{fill: 'transparent'}}
+                    contentStyle={{ borderRadius: 'var(--radius)', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                     {chartData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.fill} />
@@ -146,9 +154,14 @@ export default function Dashboard() {
           <CardContent>
             <div className="space-y-4">
               {!achievements || achievements.length === 0 ? (
-                <p className="text-sm text-muted-foreground italic text-center py-8">No activity yet.</p>
+                <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
+                  <div className="bg-primary/5 p-3 rounded-full">
+                    <Award className="w-8 h-8 text-primary/20" />
+                  </div>
+                  <p className="text-sm text-muted-foreground italic">No activity yet. Start by adding an achievement!</p>
+                </div>
               ) : (
-                achievements.slice(-6).reverse().map((a) => (
+                achievements.slice(0, 6).reverse().map((a) => (
                   <div key={a.id} className="flex items-start gap-3 border-b pb-3 last:border-0 last:pb-0">
                     <div className="mt-1 p-1 bg-primary/10 rounded">
                       <Plus className="w-3 h-3 text-primary" />
