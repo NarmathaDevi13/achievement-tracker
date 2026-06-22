@@ -5,7 +5,7 @@ import { useAchievements } from "@/hooks/use-achievements";
 import { AchievementType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Edit3, Search, FileText, ExternalLink, Github, Building } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { AchievementFormDialog } from "@/components/achievements/achievement-form-dialog";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,10 @@ export default function AchievementModule() {
   const params = useParams();
   const type = params.type as AchievementType;
   const { achievements, addAchievement, updateAchievement, deleteAchievement, isLoaded } = useAchievements();
+  useEffect(() => {
+  console.log("Achievements loaded:", isLoaded);
+  console.log("Achievements:", achievements);
+}, [isLoaded, achievements]);
   
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingAchievement, setEditingAchievement] = useState<any>(null);
@@ -55,13 +59,25 @@ export default function AchievementModule() {
   };
 
   const handleFormSubmit = (data: any) => {
-    if (editingAchievement) {
-      updateAchievement(editingAchievement.id, data);
-    } else {
-      addAchievement(type, data);
-    }
-    setEditingAchievement(null);
-  };
+  console.log("Form submitted:", data);
+  console.log("Achievement type:", type);
+  console.log("isLoaded:", isLoaded);
+
+  if (!isLoaded) {
+    console.log("❌ User/Auth still loading");
+    return;
+  }
+
+  if (editingAchievement) {
+    console.log("✏️ Updating achievement");
+    updateAchievement(editingAchievement.id, data);
+  } else {
+    console.log("➕ Adding achievement");
+    addAchievement(type, data);
+  }
+
+  setEditingAchievement(null);
+};
 
   const openFile = (fileData: any) => {
     if (!fileData || !fileData.data) return;
